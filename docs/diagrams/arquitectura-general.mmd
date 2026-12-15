@@ -4,6 +4,7 @@ graph TD
 
     subgraph "Infrastructure: Web (fachada /api/tesoreria/compras)"
         B["ApiKeyFilter<br/>X-API-Key"]
+        JWT["JwtIdentityRequestFilter<br/>Authorization: Bearer → X-User-Id"]
         PEP["RequierePermisoInterceptor<br/>@RequierePermiso"]
         C["ArticuloController"]
         C2["ProveedorController"]
@@ -49,7 +50,9 @@ graph TD
     M["core-service:8092"]
 
     A -->|"header X-API-Key"| B
-    B --> PEP
+    B --> JWT
+    JWT --> PEP
+    JWT -.->|"JWKS"| M
     PEP -.->|"permiso efectivo"| J
     PEP --> C
     PEP --> C2

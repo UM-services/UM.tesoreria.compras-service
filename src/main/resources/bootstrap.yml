@@ -7,6 +7,10 @@ app:
     # PEP de la fachada (@RequierePermiso): activo por defecto; apagarlo revierte al
     # comportamiento anterior sin desplegar código. Sólo afecta endpoints anotados.
     enforce: ${APP_PERMISSIONS_ENFORCE:true}
+  security:
+    # JWT RS256 emitido por tesorería-core; la identidad se resuelve desde el JWKS del core.
+    issuer: ${APP_JWT_ISSUER:tesoreria-core}
+    jwk-set-uri: ${APP_JWT_JWK_SET_URI:http://tesoreria-core-service:8092/api/tesoreria/core/auth/jwks}
   consul:
     host: ${APP_CONSUL_HOST:consul-service}
     port: ${APP_CONSUL_PORT:8500}

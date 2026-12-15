@@ -9,6 +9,29 @@ La versión vive únicamente en el `<version>` del `pom.xml`.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-15
+
+### Agregado
+
+- feat(security): resolución de identidad desde el JWT de sesión (`Authorization: Bearer`) emitido
+  por `tesoreria-core`. Nuevo filtro `JwtIdentityRequestFilter` (registrado antes de los
+  controllers y del PEP) que valida el token contra el JWKS del core
+  (`app.security.jwk-set-uri` / `APP_JWT_JWK_SET_URI`, por defecto
+  `http://tesoreria-core-service:8092/api/tesoreria/core/auth/jwks`, e issuer
+  `app.security.issuer` / `APP_JWT_ISSUER`, por defecto `tesoreria-core`) y expone el `sub`
+  numérico como `X-User-Id` (y `X-Usuario-Id`). Un JWT válido tiene prioridad sobre el header
+  enviado por el cliente; sin JWT válido se conserva el `X-User-Id` legacy como fallback, sin
+  romper clientes existentes.
+- chore(deps): nueva dependencia `spring-security-oauth2-jose`.
+
+### Cambiado
+
+- ci(docs): `actions/upload-pages-artifact` `v4` → `v5` en el workflow `generate-docs.yml`.
+- La definición OpenAPI publica la versión del servicio (`0.13.0`).
+- El diagrama `docs/diagrams/arquitectura-general.mmd` incluye el filtro de identidad JWT y
+  `docs/diagrams/flujo-iniciar-pedido.mmd` refleja que la identidad puede llegar por
+  `Authorization: Bearer` o por `X-User-Id`.
+
 ## [0.12.2] - 2026-12-14
 
 ### Cambiado
