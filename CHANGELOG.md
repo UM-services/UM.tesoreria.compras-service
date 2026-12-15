@@ -9,6 +9,22 @@ La versión vive únicamente en el `<version>` del `pom.xml`.
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-14
+
+### Cambiado
+
+- chore(deps): Spring Boot `4.1.2` → `4.2.0` (vía `spring-boot-starter-parent`), Spring Cloud
+  `2025.1.4` → `2026.0.0`, springdoc-openapi `3.1.1` → `3.3.0` y `jacoco-maven-plugin`
+  `0.8.15` → `0.8.16`. Sin cambios en el contrato del servicio; las puertas de cobertura
+  (80 % línea, 75 % rama, 70 % línea por clase) se mantienen.
+- chore(build): se elimina la propiedad `lombok.version` del `pom.xml`: el parent de Spring Boot
+  `4.2.0` administra Lombok `1.18.48` (la misma versión que el override), así que el
+  `annotationProcessorPaths` del `maven-compiler-plugin` sigue resolviendo `${lombok.version}`
+  desde el BOM.
+- `specs/tech-stack.md` se alinea con el `pom.xml` vigente: Spring Boot `4.2.0`, Spring Cloud
+  `2026.0.0` y Lombok administrado por el parent.
+- La definición OpenAPI publica la versión del servicio (`0.12.2`).
+
 ## [0.12.1] - 2026-11-09
 
 ### Cambiado
