@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(
-        info = @Info(title = "UM Tesoreria Compras Service", version = "0.12.2"),
+        info = @Info(title = "UM Tesoreria Compras Service", version = "0.13.0"),
         security = @SecurityRequirement(name = "api-key")
 )
 @SecurityScheme(

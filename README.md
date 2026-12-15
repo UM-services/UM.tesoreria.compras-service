@@ -3,6 +3,7 @@
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)
 ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-6DB33F?logo=spring&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring%20Security--6DB33F?logo=springsecurity&logoColor=white)
 ![OpenFeign](https://img.shields.io/badge/OpenFeign--6DB33F)
 ![Consul](https://img.shields.io/badge/Consul--F24C53?logo=consul&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/Prometheus--E6522C?logo=prometheus&logoColor=white)
