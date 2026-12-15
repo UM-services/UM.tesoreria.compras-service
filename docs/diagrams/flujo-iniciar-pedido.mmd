@@ -5,7 +5,7 @@ sequenceDiagram
     participant Consul
     participant Core as core-service
 
-    Cliente->>Compras: GET /api/tesoreria/compras/pedido/iniciar (X-User-Id)
+    Cliente->>Compras: GET /api/tesoreria/compras/pedido/iniciar (Bearer o X-User-Id)
     Compras->>Consul: resolver tesoreria-core-service
     Consul-->>Compras: instancia de core
     Compras->>Core: GET /api/tesoreria/core/permisoEfectivo/usuario/{userId}
@@ -15,7 +15,7 @@ sequenceDiagram
     Compras->>Core: GET /api/tesoreria/core/dependencia/{dependenciaId}
     Core-->>Compras: dependencia (facultad y geografica)
     Compras-->>Cliente: 200 ContextoInicioPedidoResponse
-    Cliente->>Compras: POST /api/tesoreria/compras/pedido (X-User-Id)
+    Cliente->>Compras: POST /api/tesoreria/compras/pedido (Bearer o X-User-Id)
     Compras->>Core: POST /api/tesoreria/core/compraPedido
     Core-->>Compras: pedido creado (PC-AAAA-NNNNNN)
     Compras-->>Cliente: 200 PedidoCompraResponse
