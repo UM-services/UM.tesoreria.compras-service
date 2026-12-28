@@ -21,15 +21,17 @@ del proyecto viven en [`specs/`](specs/).
 - La red externa `tesoreria-shared`.
 - El stack compartido con Consul y `tesoreria-core-service` levantado.
 
-El proyecto compila con Java 25 dentro de Docker; no requiere Maven ni Java instalados en
-la máquina anfitriona.
+La imagen Docker es sólo de ejecución (JRE 25): el JAR se compila fuera de Docker con Java 25
+(el wrapper baja Maven solo).
 
 ## Ejecutar
 
 El repositorio ya no lleva un `docker-compose.yml` propio: el servicio se define en el
-compose compartido del equipo. Para una imagen local alcanza con el `Dockerfile`:
+compose compartido del equipo. El `Dockerfile` copia el JAR ya compilado
+(`target/um.tesoreria.compras-service.jar`), así que primero hay que generarlo:
 
 ```bash
+./mvnw -DskipTests package
 docker build -t tesoreria-compras-service .
 docker run -d --name tesoreria-compras-service \
   --network tesoreria-shared \
