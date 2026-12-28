@@ -9,6 +9,24 @@ La versión vive únicamente en el `<version>` del `pom.xml`.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-28
+
+### Cambiado
+
+- ci(build): la imagen Docker pasa a ser **runtime-only** (`eclipse-temurin:25-jre-alpine`):
+  el `Dockerfile` ya no compila con Maven y copia `target/um.tesoreria.compras-service.jar`,
+  que debe existir antes del `docker build` (en local, `mvn -DskipTests package`). Se agrega
+  `.dockerignore` con contexto mínimo.
+- ci: los workflows `maven.yml`, `deploy-develop.yml` y `deploy-staging.yml` publican el JAR
+  como artefacto en el job de verificación (`actions/upload-artifact@v7`) y lo descargan en
+  `build-image` (`actions/download-artifact@v8`); `build-image` depende del job de
+  verificación (`needs: build-and-analyze` en `maven.yml`). Sin cambios en el contrato del
+  servicio.
+- chore(test): `maven-surefire-plugin` configura `forkCount` con la propiedad
+  `surefire.forkCount` (`1` por defecto en local, `2` en CI mediante
+  `-Dsurefire.forkCount=2`) y `reuseForks=true`.
+- La definición OpenAPI publica la versión del servicio (`0.13.1`).
+
 ## [0.13.0] - 2026-12-15
 
 ### Agregado
