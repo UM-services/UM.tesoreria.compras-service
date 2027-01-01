@@ -3,8 +3,8 @@ graph TD
     A["Cliente (front / Gateway)"]
 
     subgraph "Infrastructure: Web (fachada /api/tesoreria/compras)"
-        B["ApiKeyFilter<br/>X-API-Key"]
-        JWT["JwtIdentityRequestFilter<br/>Authorization: Bearer → X-User-Id"]
+        B["JwtAuthenticationFilter<br/>Authorization: Bearer"]
+        JWT["JwtIdentityRequestFilter<br/>sub → X-User-Id"]
         PEP["RequierePermisoInterceptor<br/>@RequierePermiso"]
         C["ArticuloController"]
         C2["ProveedorController"]
@@ -43,16 +43,19 @@ graph TD
 
     subgraph "Infrastructure: Client (Feign)"
         J["*FeignClientAdapter"]
+        FA["FeignAuthorizationConfig<br/>Authorization o service token"]
+        ST["ServiceTokenClient<br/>POST /auth/service-token"]
         K["Core*FeignClient + *Response (contratos de core)"]
     end
 
     L["Consul"]
     M["core-service:8092"]
 
-    A -->|"header X-API-Key"| B
+    A -->|"Authorization: Bearer"| B
     B --> JWT
-    JWT --> PEP
+    B -.->|"JWKS"| M
     JWT -.->|"JWKS"| M
+    JWT --> PEP
     PEP -.->|"permiso efectivo"| J
     PEP --> C
     PEP --> C2
@@ -113,6 +116,9 @@ graph TD
     E10 --> I
     I -.-> J
     J --> K
+    J --> FA
+    FA -.->|"sin request HTTP"| ST
+    ST -.->|"client credentials"| M
     J -->|"resolver tesoreria-core-service"| L
     J --> M
 ```
