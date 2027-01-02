@@ -9,6 +9,45 @@ La versión vive únicamente en el `<version>` del `pom.xml`.
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-01
+
+### Agregado
+
+- feat(security): autenticación obligatoria con JWT `Authorization: Bearer` en todos los
+  endpoints salvo `/actuator/health`, `/actuator/health/**` y `/error`. `SecurityConfiguration`
+  registra `JwtAuthenticationFilter` (activo por defecto vía `app.security.enabled` /
+  `APP_SECURITY_ENABLED=true`; `src/test/resources/application.yml` lo desactiva para los
+  tests), que valida el token contra el JWKS de `tesoreria-core`, el issuer y la audiencia,
+  carga `roles`/`authorities` del token y responde `401` JSON
+  (`{"error":"Unauthorized","message":"Token requerido o inválido"}`) si falta o es inválido.
+  **Cambio de contrato**: reemplaza la autenticación por `X-API-Key`; se eliminan
+  `ApiKeyFilter`, la propiedad `app.api-key`/`APP_API_KEY` y `ApiKeyFilterTest`. Los clientes
+  deben enviar el JWT emitido por el core.
+- feat(security): `JwtIdentityConfiguration` suma validación de audiencia
+  (`AudienceValidator`): acepta tokens cuya audiencia incluya `tesoreria` o
+  `tesoreria-compras-service` (lista configurable en `app.security.audiences`).
+- feat(security): `FeignAuthorizationConfig` propaga el header `Authorization` de la request
+  entrante en las llamadas Feign a servicios internos. Sin contexto HTTP
+  (jobs/schedulers/Kafka), `ServiceTokenClient` obtiene y cachea un JWT de servicio por
+  audiencia desde `POST /api/tesoreria/core/auth/service-token` (client credentials con
+  `APP_SERVICE_CLIENT_ID`/`APP_SERVICE_CLIENT_SECRET`); los destinos externos (n8n,
+  pyafipws) no reciben token.
+
+### Cambiado
+
+- chore(config): Actuator expone sólo `health,info` (se retira `prometheus` del exposure) y
+  el health oculta detalles (`management.endpoint.health.show-details: never`).
+- chore(config): `springdoc` queda deshabilitado por defecto (`APP_SWAGGER_ENABLED=false`):
+  `/v3/api-docs` y `/swagger-ui` sólo se habilitan con `APP_SWAGGER_ENABLED=true`.
+- README: el ejemplo de verificación usa `Authorization: Bearer` y describe la autenticación
+  JWT vigente en lugar de `X-API-Key`.
+- La definición OpenAPI publica la versión del servicio (`0.14.0`) y el esquema de seguridad
+  `bearer-jwt` (`Authorization: Bearer`) en lugar de `api-key`.
+- Los diagramas `docs/diagrams/arquitectura-general.mmd`,
+  `docs/diagrams/flujo-iniciar-pedido.mmd` y
+  `docs/diagrams/flujo-consulta-proveedor.mmd` reflejan la autenticación JWT obligatoria, la
+  resolución de identidad y la propagación del `Authorization` vía Feign/`ServiceTokenClient`.
+
 ## [0.13.1] - 2026-12-28
 
 ### Cambiado
