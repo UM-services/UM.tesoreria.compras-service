@@ -45,13 +45,21 @@ El servicio queda disponible en `http://localhost:8096`.
 
 ```bash
 curl http://localhost:8096/actuator/health
-curl -H "X-API-Key: $APP_API_KEY" http://localhost:8096/api/tesoreria/compras/ping/8
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8096/api/tesoreria/compras/ping/8
 ```
 
 El segundo comando consulta `core-service` mediante Feign y Consul y devuelve el proveedor
-8 con los datos reales de core. Todos los endpoints, salvo
-`/actuator`, `/swagger-ui` y `/v3/api-docs`, exigen el header `X-API-Key` con la clave de
-`app.api-key` (`APP_API_KEY`).
+8 con los datos reales de core. Todos los endpoints, salvo `/actuator/health`,
+`/actuator/health/**` y `/error`, exigen un JWT emitido por `tesoreria-core` en el header
+`Authorization: Bearer <token>` (issuer `tesoreria-core`, audiencia `tesoreria` o
+`tesoreria-compras-service`). El filtro `JwtAuthenticationFilter` valida la firma contra el
+JWKS del core y deriva la identidad (`X-User-Id`) del `sub` del token. Las llamadas Feign
+reenvían el `Authorization` del usuario; fuera de una request HTTP se usa un JWT de servicio
+obtenido con las credenciales `APP_SERVICE_CLIENT_ID` / `APP_SERVICE_CLIENT_SECRET`.
+
+La seguridad se puede desactivar sólo en entornos de prueba con `APP_SECURITY_ENABLED=false`.
+La documentación OpenAPI y Swagger UI están deshabilitadas por defecto y se habilitan con
+`APP_SWAGGER_ENABLED=true`.
 
 El acceso por gateway se implementa y valida como una integración separada cuando un
 cliente externo lo necesite. La validación de este servicio se realiza por su puerto

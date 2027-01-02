@@ -5,18 +5,19 @@ sequenceDiagram
     participant Consul
     participant Core as core-service
 
-    Cliente->>Compras: GET /api/tesoreria/compras/pedido/iniciar (Bearer o X-User-Id)
+    Cliente->>Compras: GET /api/tesoreria/compras/pedido/iniciar (Authorization: Bearer)
+    Compras->>Compras: valida JWT (JWKS, issuer y audiencia)
     Compras->>Consul: resolver tesoreria-core-service
     Consul-->>Compras: instancia de core
-    Compras->>Core: GET /api/tesoreria/core/permisoEfectivo/usuario/{userId}
+    Compras->>Core: GET /api/tesoreria/core/permisoEfectivo/usuario/{userId} (Bearer reenviado)
     Core-->>Compras: permisos efectivos
-    Compras->>Core: GET /api/tesoreria/core/auth/me/{userId}
+    Compras->>Core: GET /api/tesoreria/core/auth/me/{userId} (Bearer reenviado)
     Core-->>Compras: solicitante
-    Compras->>Core: GET /api/tesoreria/core/dependencia/{dependenciaId}
+    Compras->>Core: GET /api/tesoreria/core/dependencia/{dependenciaId} (Bearer reenviado)
     Core-->>Compras: dependencia (facultad y geografica)
     Compras-->>Cliente: 200 ContextoInicioPedidoResponse
-    Cliente->>Compras: POST /api/tesoreria/compras/pedido (Bearer o X-User-Id)
-    Compras->>Core: POST /api/tesoreria/core/compraPedido
+    Cliente->>Compras: POST /api/tesoreria/compras/pedido (Authorization: Bearer)
+    Compras->>Core: POST /api/tesoreria/core/compraPedido (Bearer reenviado)
     Core-->>Compras: pedido creado (PC-AAAA-NNNNNN)
     Compras-->>Cliente: 200 PedidoCompraResponse
 ```
